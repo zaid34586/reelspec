@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "composite": true,
+    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo",
+    // Resolve @reelspec/core through node_modules (built .d.ts), NOT the
+    // root tsconfig's source paths — core sources are outside this
+    // project's rootDir. Core must be built before typechecking the CLI.
+    "paths": {}
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "tests"]
+}

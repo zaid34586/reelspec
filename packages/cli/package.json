@@ -1,0 +1,49 @@
+{
+  "name": "reelspec-cli",
+  "version": "0.0.1",
+  "description": "ReelSpec CLI - validate and render declarative short-video specs",
+  "license": "MIT",
+  "bin": {
+    "reelspec": "./dist/cjs/bin.js"
+  },
+  "main": "dist/cjs/cli.js",
+  "module": "dist/esm/cli.js",
+  "types": "dist/esm/cli.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/cli.d.ts",
+      "import": "./dist/esm/cli.js",
+      "require": "./dist/cjs/cli.js",
+      "default": "./dist/cjs/cli.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "dist/**/*.d.ts.map",
+    "dist/**/*.js.map",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "pnpm --filter @reelspec/core build && node -e \"try{require('fs').rmSync('dist',{recursive:true,force:true})}catch{e}\" && tsc -p tsconfig.build.json && tsc -p tsconfig.build.esm.json",
+    "test": "pnpm --filter @reelspec/core build && tsc -p tsconfig.build.json && vitest run",
+    "typecheck": "pnpm --filter @reelspec/core build && tsc --noEmit && tsc -p tsconfig.test.json",
+    "lint": "echo 'lint not configured yet'",
+    "prepublishOnly": "pnpm build && pnpm test && pnpm typecheck"
+  },
+  "dependencies": {
+    "@reelspec/core": "^0.0.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
