@@ -1,4 +1,8 @@
 packages:
   - packages/*
+# Link @reelspec/core from the workspace when the semver range in
+# packages/cli/package.json is satisfied, so the CLI always consumes the
+# local package (not the registry copy) and the lockfile stays consistent.
+linkWorkspacePackages: true
 allowBuilds:
   esbuild: true

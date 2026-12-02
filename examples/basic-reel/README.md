@@ -27,7 +27,7 @@ npx reelspec validate reel.json
 npx reelspec render reel.json --out ./reelspec-output
 ```
 
-This produces `reelspec-output/reel-spec.mp4` — a 5-second 9:16 MP4 with:
+This produces `reelspec-output/reel.mp4` — a 5-second 9:16 MP4 with:
 
 - 2 synthetic video clips (clip scenes)
 - 1 solid-color scene (color scene)
@@ -37,7 +37,7 @@ This produces `reelspec-output/reel-spec.mp4` — a 5-second 9:16 MP4 with:
 ## Verify with FFmpeg
 
 ```bash
-ffmpeg -i reelspec-output/reel-spec.mp4
+ffmpeg -i reelspec-output/reel.mp4
 ```
 
 Expected output:

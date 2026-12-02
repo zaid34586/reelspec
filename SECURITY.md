@@ -29,7 +29,8 @@ provider, which requires you to supply your own `OPENAI_API_KEY`.
 
 ### How to report
 
-Please email the project maintainer with:
+Please email the project maintainer at **mz7123272@gmail.com** (the verified
+contact of the npm account that publishes the ReelSpec packages) with:
 
 - A description of the vulnerability
 - Steps to reproduce

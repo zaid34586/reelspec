@@ -7,7 +7,7 @@ how to report issues, suggest enhancements, and submit pull requests.
 
 1. Clone the repository:
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/zaid34586/reelspec.git
    cd reelspec
    ```
 
@@ -39,13 +39,16 @@ When reporting a bug, please include:
 
 ## Submitting Pull Requests
 
-1. Fork the repository and create a feature branch from `main`.
+1. Fork the repository and create a feature branch from `master`.
 2. Make your changes.
 3. Ensure all tests pass: `pnpm test`
 4. Ensure typecheck passes: `pnpm typecheck`
 5. Ensure build passes: `pnpm build`
 6. Ensure npm pack is clean: `pnpm --filter @reelspec/core pack --dry-run` and `pnpm --filter reelspec-cli pack --dry-run`
 7. Submit a pull request with a clear description of your changes.
+
+CI (GitHub Actions) runs typecheck, tests, build, and `npm pack` dry-runs on
+Ubuntu and Windows with Node.js 20 for pushes and pull requests to `master`.
 
 ## Coding Standards
 

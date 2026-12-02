@@ -52,10 +52,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- README: corrected npm installation instructions (packages are published as
+  `@reelspec/core` and `reelspec-cli`), documented `--force` and overwrite
+  protection, and corrected the background-music behavior description
+- README/example docs: corrected output filename to `reel.mp4`
+- CONTRIBUTING: corrected default branch (`master`) and real clone URL
+- SECURITY/CODE_OF_CONDUCT: added an actionable maintainer contact
+
+### Fixed
+
+- Root `pnpm reelspec` script now points at the built CLI entry
+  (`packages/cli/dist/cjs/bin.js`)
+- CI workflow now triggers on `master` and installs pnpm before configuring
+  the pnpm cache; dependency install is frozen
+- Workspace/lockfile consistency: `pnpm install --frozen-lockfile` no longer
+  rewrites repository files, and the CLI resolves the workspace
+  `@reelspec/core` instead of the registry copy
+- Packaging: `README.md` and `LICENSE` are now included in both packages
+  (applies to the next npm release; the published 0.0.1 tarballs are unchanged)
+
 ### Planned for V1
 
-- GitHub repository creation
-- npm publication
-- CI workflow
-- CONTRIBUTING, SECURITY, CODE_OF_CONDUCT documentation
-- CHANGELOG maintenance
+- Real video providers (Veo, Kling, etc.) and additional TTS providers
+- Transitions/effects and background music/audio mixing
+- Persistent storage adapters, thumbnails, clip cache wiring

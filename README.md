@@ -7,7 +7,7 @@ short-form content (Reels, Shorts, TikTok). It runs entirely on your machine wit
 **zero required API keys**: the built-in mock provider synthesizes clips locally with
 FFmpeg, so the full pipeline works offline in development and CI.
 
-> **Status (Phase 6C):** the V1 render pipeline is implemented and tested — spec →
+> **Status:** the V1 render pipeline is implemented and tested — spec →
 > synthetic clips → FFmpeg assembly → word-level caption burn-in → MP4, with Mock
 > TTS (zero-key) and OpenAI TTS provider options, usable from the command line or
 > as a library. Real video providers and other TTS providers are not implemented yet
@@ -40,14 +40,14 @@ installing it themselves and complying with its license.
 
 ## Installation
 
-**Not yet published to npm.** These installs will work once published:
+Published on npm — install the library and the CLI (the CLI provides the
+`reelspec` binary):
 
 ```bash
-npm install @reelspec/core       # library (ESM + CJS)
-npm install reelspec             # CLI (provides the `reelspec` binary)
+npm install @reelspec/core reelspec-cli
 ```
 
-Until then, develop from a clone of this repository:
+To develop from a clone of this repository instead:
 
 ```bash
 pnpm install
@@ -147,6 +147,13 @@ current directory by default; override with `--out <dir>`. Example:
 reelspec render video.json --out ./my-output
 ```
 
+**Overwrite protection:** if the output file already exists, `render` exits with
+code `6` instead of overwriting it. Pass `--force` to overwrite intentionally:
+
+```bash
+reelspec render video.json --out ./my-output --force
+```
+
 **Exit codes:** `0` success · `1` unexpected internal error · `2` usage error ·
 `3` file error (missing/unreadable) · `4` invalid JSON · `5` invalid ReelSpec ·
 `6` render failure (includes TTS provider setup failures).
@@ -186,7 +193,7 @@ const result = await renderReel(spec, { outputKey: "renders/demo.mp4" });
 
 console.log(result.outputPath);   // absolute path to the finished MP4
 console.log(result.durationSec);  // probed duration
-console.log(result.captions);     // { enabled: true, wordCount: 11, ... }
+console.log(result.captions);     // { enabled: true, wordCount: 12, ... }
 ```
 
 ## Render API
@@ -236,9 +243,11 @@ FFmpeg mix: video + narration audio → final MP4
 final MP4 → FFmpeg probe (duration/dimensions + clean-decode check)
 ```
 
-Scene types `clip` and `color` are rendered. Scene types `image`/`text`,
-transitions other than `cut`, and background music are rejected with a clear
-`RenderError` — they are not implemented yet.
+Scene types `clip` and `color` are rendered. Scene types `image`/`text` and
+transitions other than `cut` are rejected at validation with a clear error.
+Background music is not implemented: unknown keys such as `backgroundMusic`
+are currently ignored (stripped by the schema) rather than rejected — do not
+rely on them.
 
 ## Providers
 
@@ -271,7 +280,7 @@ file paths, so `FileStorage` is the only storage backend that can be used with
 Not implemented yet (future phases): real video providers (Veo, Kling, etc.),
 ElevenLabs and other TTS providers, provider resolver, transitions/effects,
 background music/audio mixing, persistent storage adapters, thumbnails, clip
-cache wiring, npm publishing, CI.
+cache wiring.
 
 ## License
 
