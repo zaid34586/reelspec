@@ -65,8 +65,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Root `pnpm reelspec` script now points at the built CLI entry
   (`packages/cli/dist/cjs/bin.js`)
-- CI workflow now triggers on `master` and installs pnpm before configuring
-  the pnpm cache; dependency install is frozen
+- CI workflow now triggers on `master`, installs pnpm before configuring the
+  pnpm cache, runs on Node 22.x/24.x (pnpm 11 requires Node >=22.13), and
+  installs FFmpeg on both runners so render tests execute; dependency install
+  is frozen
 - Workspace/lockfile consistency: `pnpm install --frozen-lockfile` no longer
   rewrites repository files, and the CLI resolves the workspace
   `@reelspec/core` instead of the registry copy
