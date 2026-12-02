@@ -1,0 +1,4 @@
+reelspec-output/
+node_modules/
+*.mp4
+dist/

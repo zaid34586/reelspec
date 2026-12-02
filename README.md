@@ -57,6 +57,49 @@ node packages/cli/dist/cjs/bin.js --help   # CLI from source tree
 
 or consume the built packages directly via `file:` or a local tarball (`npm pack`).
 
+## Quick Start
+
+Install both packages:
+
+```bash
+npm install @reelspec/core@0.0.1 reelspec-cli@0.0.1
+```
+
+Create a ReelSpec JSON file (`reel.json`):
+
+```json
+{
+  "version": 1,
+  "output": { "format": "mp4", "aspectRatio": "9:16", "fps": 30 },
+  "scenes": [
+    { "type": "clip", "durationSec": 2, "prompt": "Cinematic product reveal", "narration": "Meet our product." },
+    { "type": "clip", "durationSec": 2, "prompt": "Close-up detail shot", "narration": "Designed with precision." }
+  ]
+}
+```
+
+Validate:
+
+```bash
+npx reelspec validate reel.json
+```
+
+Render:
+
+```bash
+npx reelspec render reel.json --out ./reelspec-output
+```
+
+This produces `reelspec-output/reel.mp4` — a 4-second 9:16 MP4 with H.264 video,
+AAC audio, and burned-in word-level captions. Verify with FFmpeg:
+
+```bash
+ffmpeg -i reelspec-output/reel.mp4
+```
+
+For a complete example with `clip` and `color` scenes, see
+[examples/basic-reel/](examples/basic-reel/).
+
 ## CLI
 
 The `reelspec` CLI wraps the library — zero API keys, no network, no database.

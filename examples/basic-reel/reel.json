@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "output": { "format": "mp4", "aspectRatio": "9:16", "fps": 30 },
+  "scenes": [
+    { "type": "clip", "durationSec": 2, "prompt": "Cinematic product reveal", "narration": "Meet our amazing product." },
+    { "type": "clip", "durationSec": 2, "prompt": "Close-up detail shot", "narration": "Designed with precision." },
+    { "type": "color", "durationSec": 1, "color": "#FF0000", "narration": "Link in bio." }
+  ]
+}
