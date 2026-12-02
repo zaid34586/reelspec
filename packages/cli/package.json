@@ -3,6 +3,14 @@
   "version": "0.0.1",
   "description": "ReelSpec CLI - validate and render declarative short-video specs",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zaid34586/reelspec.git"
+  },
+  "homepage": "https://github.com/zaid34586/reelspec#readme",
+  "bugs": {
+    "url": "https://github.com/zaid34586/reelspec/issues"
+  },
   "bin": {
     "reelspec": "./dist/cjs/bin.js"
   },

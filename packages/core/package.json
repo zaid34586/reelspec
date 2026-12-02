@@ -3,6 +3,14 @@
   "version": "0.0.1",
   "description": "ReelSpec core - Declarative short-video generation library",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zaid34586/reelspec.git"
+  },
+  "homepage": "https://github.com/zaid34586/reelspec#readme",
+  "bugs": {
+    "url": "https://github.com/zaid34586/reelspec/issues"
+  },
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",
