@@ -3,7 +3,7 @@
  * FFmpeg assembly → caption burn-in → final MP4, all locally with zero
  * API keys, zero network, zero external services.
  */
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import { renderReel } from "../src/render/pipeline";
 import { RenderError, probeVideo, extractFrame, resolveFfmpeg, resetFfmpegCache } from "../src/render/ffmpeg";
 import { createFfmpegSynthesizer, dimsForAspect } from "../src/render/synthesize";
 import { MockProvider } from "../src/providers/mock";
+import type { ClipRequest } from "../src/providers/types";
 import { FileStorage } from "../src/storage/fs";
 import { MemoryQueue } from "../src/queue/memory";
 
@@ -459,5 +460,106 @@ describe("render smoke (FFmpeg end-to-end)", () => {
       expect(await storage.exists("renders/fail-cleanup.mp4")).toBe(false);
     },
     60_000
+  );
+
+  it(
+    "synthesizer removes its scratch clip from a caller-provided scratchDir",
+    async () => {
+      const dims = dimsForAspect("9:16", 720, 1280);
+      const scratch = path.join(workDir, "work");
+      const synth = createFfmpegSynthesizer({ ...dims, fps: 30, scratchDir: scratch });
+
+      const bytes = await synth({
+        prompt: "green field at sunrise",
+        durationSec: 1,
+        aspect: "9:16",
+      });
+
+      expect(bytes).toBeInstanceOf(Buffer);
+      expect(bytes.length).toBeGreaterThan(0);
+
+      // Regression: synth-<pid>-<n>.mp4 used to leak into a provided scratchDir.
+      const files = await readdir(scratch);
+      expect(files.filter((f) => f.startsWith("synth-") && f.endsWith(".mp4"))).toEqual([]);
+    },
+    60_000
+  );
+
+  it(
+    "successful render removes synth scratch clips, keeps output and captions.ass",
+    async () => {
+      const spec = {
+        version: 1,
+        output: { format: "mp4", aspectRatio: "9:16", fps: 30 },
+        scenes: [
+          {
+            type: "clip",
+            durationSec: 1,
+            prompt: "product on a wooden table",
+            narration: "see the product",
+          },
+          { type: "color", durationSec: 1, color: "#2244FF", narration: "link in bio" },
+        ],
+      };
+
+      const storage = new FileStorage(workDir);
+      const out = await renderReel(spec, { storage, outputKey: "renders/scratch-ok.mp4" });
+
+      // Intentional artifacts survive.
+      expect(await storage.exists(out.storageKey)).toBe(true);
+      expect(await storage.exists("work/captions.ass")).toBe(true);
+
+      // Regression: no synthesis scratch clips may remain in work/.
+      const workFiles = await readdir(path.join(workDir, "work"));
+      expect(workFiles.filter((f) => f.startsWith("synth-") && f.endsWith(".mp4"))).toEqual([]);
+      // Tracked intermediates are still cleaned as before.
+      expect(workFiles).not.toContain("scene-0.mp4");
+      expect(workFiles).not.toContain("scene-1.mp4");
+    },
+    120_000
+  );
+
+  it(
+    "failed render after synthesis begins removes scratch clips and partial output",
+    async () => {
+      const spec = {
+        version: 1,
+        output: { format: "mp4", aspectRatio: "9:16", fps: 30 },
+        scenes: [
+          { type: "clip", durationSec: 1, prompt: "first scene synthesizes fine" },
+          { type: "clip", durationSec: 1, prompt: "second scene never arrives" },
+        ],
+      };
+
+      // Real FFmpeg synthesis for scene 0 (scratchDir = work/, the buggy path),
+      // then the provider fails — the render must leave no scratch clips behind.
+      const dims = dimsForAspect("9:16", 720, 1280);
+      const synth = createFfmpegSynthesizer({
+        ...dims,
+        fps: 30,
+        scratchDir: path.join(workDir, "work"),
+      });
+      let calls = 0;
+      const provider = {
+        id: "flaky",
+        generateClip: async (req: ClipRequest) => {
+          calls += 1;
+          if (calls === 1) {
+            return { provider: "flaky", costUsd: 0, videoBytes: await synth(req) };
+          }
+          throw new Error("provider failed after synthesis");
+        },
+      } as any;
+
+      const storage = new FileStorage(workDir);
+      await expect(
+        renderReel(spec, { storage, outputKey: "renders/scratch-fail.mp4", provider })
+      ).rejects.toThrow(/provider failed after synthesis/);
+
+      const workFiles = await readdir(path.join(workDir, "work"));
+      expect(workFiles.filter((f) => f.startsWith("synth-") && f.endsWith(".mp4"))).toEqual([]);
+      expect(await storage.exists("renders/scratch-fail.mp4")).toBe(false);
+    },
+    120_000
   );
 });

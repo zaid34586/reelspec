@@ -111,6 +111,9 @@ export function createFfmpegSynthesizer(opts: SynthOptions) {
       }
       throw err;
     } finally {
+      // Always remove the scratch clip — its bytes are already in memory, so
+      // the file must not linger in a caller-provided scratchDir (work/).
+      await rm(outPath, { force: true }).catch(() => undefined);
       if (!scratchDir) {
         await rm(dir, { recursive: true, force: true }).catch(() => undefined);
       }
