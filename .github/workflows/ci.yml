@@ -13,7 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node-version: [20.x]
+        # pnpm 11 (pinned by "packageManager" in package.json) requires
+        # Node >=22.13, so CI must run on 22/24. The published packages keep
+        # engines ">=20" for npm consumers, who do not need pnpm.
+        node-version: [22.x, 24.x]
 
     steps:
       - name: Checkout repository
