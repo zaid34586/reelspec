@@ -32,6 +32,16 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: pnpm
 
+      # Tests render real MP4s, and the runners ship neither FFmpeg on PATH
+      # nor ffmpeg-static, so install it per OS before running the suite.
+      - name: Install FFmpeg (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Install FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
